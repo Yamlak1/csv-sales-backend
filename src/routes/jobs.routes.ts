@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { salesQueue } from "../queue/sales.queue";
+import { apiKeyAuth } from "../middleware/auth";
 
 export const jobsRouter = Router();
 
-jobsRouter.get("/:id", async (req, res, next) => {
+jobsRouter.get("/:id", apiKeyAuth, async (req, res, next) => {
   try {
     const job = await salesQueue.getJob(req.params.id);
     if (!job) {
@@ -19,7 +20,7 @@ jobsRouter.get("/:id", async (req, res, next) => {
         jobId: job.id,
         state,
         progress,
-        result: job.returnvalue
+        result: job.returnvalue,
       });
       return;
     }
@@ -29,7 +30,7 @@ jobsRouter.get("/:id", async (req, res, next) => {
         jobId: job.id,
         state,
         progress,
-        error: job.failedReason || "Job failed"
+        error: job.failedReason || "Job failed",
       });
       return;
     }
@@ -37,7 +38,7 @@ jobsRouter.get("/:id", async (req, res, next) => {
     res.json({
       jobId: job.id,
       state,
-      progress
+      progress,
     });
   } catch (err) {
     next(err);

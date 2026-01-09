@@ -16,10 +16,12 @@ const storage = multer.diskStorage({
   }
 });
 
-const fileFilter: multer.Options["fileFilter"] = (_req, file, cb) => {
+const fileFilter: multer.Options["fileFilter"] = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
   if (ext !== ".csv") {
-    cb(new Error("Only CSV files are allowed"));
+    (req as { fileValidationError?: string }).fileValidationError =
+      "Only CSV files are allowed";
+    cb(null, false);
     return;
   }
   cb(null, true);

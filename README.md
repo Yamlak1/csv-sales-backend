@@ -32,9 +32,13 @@ High-performance CSV processing API with streaming aggregation and background pr
 npm test
 ```
 
+Test suites:
+- Unit + integration tests run without Redis.
+- E2E tests require Redis; they will be skipped with a warning if Redis is not available.
+
 ## API
-- `POST /upload` (multipart/form-data, field `file`) -> `{ jobId }`
-- `GET /jobs/:id` -> job state, progress, and result/error
+- `POST /upload` (multipart/form-data, field `file`, requires `x-api-key`) -> `{ jobId }`
+- `GET /jobs/:id` (requires `x-api-key`) -> job state, progress, and result/error
 - `GET /download/:resultId` (requires `x-api-key`) -> streamed CSV
 
 Progress polling pattern: call `GET /jobs/:id` until state is `completed` and use `downloadUrl`.

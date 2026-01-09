@@ -31,21 +31,29 @@ export async function aggregateSales(
 
   const parser = csvParser({
     mapHeaders: ({ header }) => header?.trim() ?? header,
-    mapValues: ({ value }) => (typeof value === "string" ? value.trim() : value)
+    mapValues: ({ value }) =>
+      typeof value === "string" ? value.trim() : value,
   });
 
   await new Promise<void>((resolve, reject) => {
+    readStream.on("error", (err) => reject(err));
     readStream
       .pipe(parser)
       .on("data", (row: Record<string, string>) => {
-        const department = row["Department Name"];
-        const salesValue = row["Number of Sales"];
+        const department = row["Department Name"]?.trim();
+        const salesValue = row["Number of Sales"]?.trim();
 
-        if (department) {
-          const sales = Number(salesValue ?? 0);
-          const current = totals.get(department) ?? 0;
-          totals.set(department, current + (Number.isFinite(sales) ? sales : 0));
+        if (!department || salesValue === undefined || salesValue === "") {
+          return;
         }
+
+        const sales = Number(salesValue);
+        if (!Number.isFinite(sales)) {
+          return;
+        }
+
+        const current = totals.get(department) ?? 0;
+        totals.set(department, current + sales);
 
         rowsProcessed += 1;
         if (onProgress && rowsProcessed % progressEvery === 0) {
@@ -65,6 +73,6 @@ export async function aggregateSales(
     totals,
     rowsProcessed,
     bytesProcessed,
-    departments: totals.size
+    departments: totals.size,
   };
 }
